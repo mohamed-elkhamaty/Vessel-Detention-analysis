@@ -22,6 +22,7 @@ jobs:
       SNOWFLAKE_ACCOUNT: FFTZNPL-IP42115
       SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
       SNOWFLAKE_KEY_PATH: ${{ github.workspace }}/connect/rsa_key.p8
+      SNOWFLAKE_KEY: ${{ github.workspace }}/connect/rsa_key.p8   # upload.py reads this name
       UPLOAD_DIR: datasets/incoming
       FORCE: ${{ inputs.force }}
 
