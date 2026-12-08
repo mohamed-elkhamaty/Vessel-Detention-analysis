@@ -31,7 +31,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
 
       - name: Install dependencies
         run: |
@@ -40,9 +39,21 @@ jobs:
           playwright install --with-deps chromium
 
       - name: Write private key from secret
+        env:
+          KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
         run: |
           mkdir -p connect
-          printf '%s\n' "${{ secrets.SNOWFLAKE_PRIVATE_KEY }}" > connect/rsa_key.p8
+          python - << 'PY'
+          import os, re, textwrap
+          from cryptography.hazmat.primitives import serialization
+          raw = os.environ["KEY"]
+          body = re.sub(r"-----[A-Z ]+-----|\s+", "", raw)   # drop headers, spaces, CR/LF
+          assert body, "SNOWFLAKE_PRIVATE_KEY secret is empty"
+          pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
+          serialization.load_pem_private_key(pem.encode(), password=None)   # fail early if not a valid private key
+          open("connect/rsa_key.p8", "w").write(pem)
+          print("private key written and validated")
+          PY
           chmod 600 connect/rsa_key.p8
 
       - name: Create CI dbt profile
