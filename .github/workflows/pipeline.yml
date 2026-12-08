@@ -21,7 +21,7 @@ jobs:
       DBT_PROFILES_DIR: ${{ github.workspace }}/ci
       SNOWFLAKE_ACCOUNT: FFTZNPL-IP42115
       SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-      SNOWFLAKE_KEY_PATH: ${{ secrets.SNOWFLAKE_KEY }}
+      SNOWFLAKE_KEY_PATH: ${{ github.workspace }}/connect/rsa_key.p8
       UPLOAD_DIR: datasets/incoming
       FORCE: ${{ inputs.force }}
 
@@ -40,7 +40,7 @@ jobs:
 
       - name: Write private key from secret
         env:
-          KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+          KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY || secrets.SNOWFLAKE_KEY }}
         run: |
           mkdir -p connect
           python - << 'PY'
@@ -48,7 +48,7 @@ jobs:
           from cryptography.hazmat.primitives import serialization
           raw = os.environ["KEY"]
           body = re.sub(r"-----[A-Z ]+-----|\s+", "", raw)   # drop headers, spaces, CR/LF
-          assert body, "SNOWFLAKE_PRIVATE_KEY secret is empty"
+          assert body, "private key secret is empty: create a secret named SNOWFLAKE_PRIVATE_KEY (or SNOWFLAKE_KEY)"
           pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
           serialization.load_pem_private_key(pem.encode(), password=None)   # fail early if not a valid private key
           open("connect/rsa_key.p8", "w").write(pem)
@@ -67,7 +67,7 @@ jobs:
                 type: snowflake
                 account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
                 user: "{{ env_var('SNOWFLAKE_USER') }}"
-                private_key_path: "{{ env_var('SNOWFLAKE_KEY') }}"
+                private_key_path: "{{ env_var('SNOWFLAKE_KEY_PATH') }}"
                 role: ACCOUNTADMIN
                 database: VESSEL_DETENTION
                 warehouse: MY_WH
