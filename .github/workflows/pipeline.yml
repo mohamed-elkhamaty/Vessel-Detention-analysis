@@ -21,7 +21,7 @@ jobs:
       DBT_PROFILES_DIR: ${{ github.workspace }}/ci
       SNOWFLAKE_ACCOUNT: FFTZNPL-IP42115
       SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-      SNOWFLAKE_KEY_PATH: ${{ github.workspace }}/connect/rsa_key.p8
+      SNOWFLAKE_KEY_PATH: ${{ secrets.SNOWFLAKE_KEY }}
       UPLOAD_DIR: datasets/incoming
       FORCE: ${{ inputs.force }}
 
@@ -67,7 +67,7 @@ jobs:
                 type: snowflake
                 account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
                 user: "{{ env_var('SNOWFLAKE_USER') }}"
-                private_key_path: "{{ env_var('SNOWFLAKE_KEY_PATH') }}"
+                private_key_path: "{{ env_var('SNOWFLAKE_KEY') }}"
                 role: ACCOUNTADMIN
                 database: VESSEL_DETENTION
                 warehouse: MY_WH
